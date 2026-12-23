@@ -1,0 +1,70 @@
+========================================================================
+ EXPERIMENT 01 : INSTALLING & CONFIGURING KALI LINUX
+========================================================================
+ What we do : install Kali Linux inside VirtualBox and set up the base
+              environment that all other experiments run on.
+ What to find: Kali boots, updates fully, and the version + IP commands
+              confirm the system is working.
+ Platform   : Host PC with VirtualBox. Follow the steps in order.
+========================================================================
+
+PART A - CREATE THE VM (GUI)
+1. Download the Kali ISO from  https://www.kali.org/get-kali/  (Installer, 64-bit).
+   Does  : gets the Kali install image.
+   Expect: a .iso file in Downloads.
+
+2. Open VirtualBox -> click  New.
+   Does  : starts a new VM. Name=Kali-Lab, Type=Linux, Version=Debian(64-bit).
+   Expect: the new-VM wizard.
+
+3. Set RAM = 2048 MB (or more), CPUs = 2, Disk = 40 GB (dynamic).
+   Does  : gives the VM resources.
+   Expect: the VM appears in the left list.
+
+4. Settings -> Storage -> click the empty CD -> attach the Kali ISO.
+   Settings -> Network -> Adapter 1 = NAT.
+   Does  : loads the installer and gives internet.
+   Expect: ISO shown next to the optical drive.
+
+PART B - INSTALL (GUI)
+5. Select the VM -> Start. Choose "Graphical Install".
+   Does  : boots the installer.
+   Expect: language/location screens.
+
+6. Set hostname = kali, create a username + password, choose
+   "Guided - use entire disk", confirm, and let it install.
+   Does  : installs Kali to the virtual disk.
+   Expect: files copy; at the end install GRUB -> Yes.
+
+7. When it says finished, remove the ISO (Devices -> Optical -> Remove)
+   and reboot.
+   Does  : boots into the installed system.
+   Expect: a login screen. Log in with your user.
+
+PART C - UPDATE & VERIFY (terminal)
+8. Open a terminal.
+
+9. sudo apt update && sudo apt upgrade -y
+   Does  : updates all packages.
+   Expect: lots of text, ends back at the prompt, no red errors.
+
+10. sudo apt install -y virtualbox-guest-utils
+    Does  : adds better display/clipboard support.
+    Expect: installs cleanly.
+
+11. lsb_release -a
+    Does  : shows the Kali version.
+    Expect: "Description: Kali GNU/Linux ...".
+
+12. uname -r
+    Does  : shows the kernel version.
+    Expect: a version like "6.x.x-kali...".
+
+13. ip a
+    Does  : shows the IP address.
+    Expect: an "inet" line under eth0 (e.g. 10.0.2.15).
+
+14. In VirtualBox take a Snapshot named "Clean-Install".
+    Does  : saves this working state to roll back to later.
+    Expect: snapshot listed under the VM.
+========================================================================

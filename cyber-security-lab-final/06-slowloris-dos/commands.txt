@@ -1,0 +1,65 @@
+========================================================================
+ EXPERIMENT 06 : DoS ATTACK USING SLOWLORIS
+========================================================================
+ What we do : run a Slowloris attack on our OWN local Apache web server,
+              watch the traffic in Wireshark, and see the server slow down.
+ What to find: the web page becomes slow/unavailable during the attack and
+              recovers after we stop it = DoS demonstrated.
+ Platform   : Kali Linux. Target is 127.0.0.1 (your own machine - safe).
+========================================================================
+
+PART A - INSTALL & START SERVER
+1. Open a terminal.
+
+2. sudo apt update && sudo apt install -y apache2 wireshark python3 git
+   Does  : installs the web server + tools.
+   Expect: install text, no red errors.
+
+3. sudo systemctl start apache2
+   Does  : starts the Apache web server.
+   Expect: no output.
+
+4. Open Firefox -> http://127.0.0.1
+   Does  : checks the server works before the attack.
+   Expect: the "Apache2 Debian Default Page".
+
+PART B - GET SLOWLORIS
+5. git clone https://github.com/gkbrk/slowloris.git
+   Does  : downloads the Slowloris tool.
+   Expect: a new "slowloris" folder.
+
+6. cd slowloris
+   Does  : enter the tool folder.
+   Expect: prompt shows the folder.
+
+PART C - CAPTURE + ATTACK
+7. Open Wireshark:  sudo wireshark
+   Double-click  Loopback: lo. In the filter bar type:
+   ip.addr == 127.0.0.1 && tcp.port == 80
+   Does  : captures only local web traffic.
+   Expect: packets start showing.
+
+8. Back in the terminal:
+   python3 slowloris.py 127.0.0.1 -s 150
+   Does  : opens 150 slow half-open connections to the server.
+   Expect: "Sending keep-alive headers... Socket count: 150".
+
+9. While it runs, refresh http://127.0.0.1 in Firefox.
+   Does  : tests if real users can still reach the server.
+   Expect: the page is slow / does not load.
+           Wireshark shows many connections + "400 Bad Request".
+           ** main screenshot **
+
+PART D - STOP & RECOVER
+10. In the terminal press Ctrl+C.
+    Does  : stops the attack.
+    Expect: the tool exits.
+
+11. Refresh http://127.0.0.1 again.
+    Does  : confirms the server recovered.
+    Expect: the Apache page loads normally again.
+
+12. Stop Wireshark (red square).
+    Does  : ends the capture.
+    Expect: packets stop.
+========================================================================

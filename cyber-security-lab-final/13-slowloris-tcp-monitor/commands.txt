@@ -1,0 +1,62 @@
+========================================================================
+ EXPERIMENT 13 : SLOWLORIS ATTACK & TCP CONNECTION MONITORING
+========================================================================
+ What we do : run a slow-header attack on our OWN Apache server and log
+              the TCP connections + server response while it happens.
+ What to find: open connections pile up and the server's response time
+              rises during the attack = how Slowloris denies service.
+ Platform   : Kali Linux. Target 127.0.0.1 (your own machine - safe).
+ Files here : slow_client.py (attack), monitor.sh (logger).
+========================================================================
+
+PART A - SETUP
+1. Open a terminal, go into this folder:
+   cd ~/Desktop/13-slowloris-tcp-monitor   (change to where you saved it)
+   Expect: prompt shows the folder.
+
+2. sudo apt update && sudo apt install -y apache2 python3 curl
+   Does  : installs the web server + tools.
+   Expect: install text, no red errors.
+
+3. sudo systemctl start apache2
+   Does  : starts Apache.
+   Expect: no output.
+
+4. curl -I http://127.0.0.1
+   Does  : checks the server responds before the attack.
+   Expect: "HTTP/1.1 200 OK".
+
+PART B - BASELINE
+5. ss -tn state established '( dport = :80 or sport = :80 )'
+   Does  : shows current connections on port 80 (should be few/none).
+   Expect: empty or a couple of lines.
+
+PART C - ATTACK + MONITOR
+6. chmod +x monitor.sh
+   Does  : makes the logger script runnable.
+   Expect: no output.
+
+7. python3 slow_client.py
+   Does  : opens 50 slow connections (Terminal 1 - leave running).
+   Expect: "Opened 50 slow connections. Holding...".
+
+8. Open a SECOND terminal (same folder) and run:
+   ./monitor.sh
+   Does  : logs connections + response time every 2s for ~30s.
+   Expect: rows printed; Established count jumps up, response time rises.
+           ** main screenshot **
+
+PART D - STOP & CHECK
+9. In Terminal 1 press Ctrl+C.
+   Does  : stops the attack.
+   Expect: "Stopped."
+
+10. cat results.csv
+    Does  : shows the logged data.
+    Expect: Time, Established_Connections, HTTP_Status, Response_Time rows
+            - high connections during attack, back to normal after.
+
+------------------------------------------------------------------------
+ KEY SIGN: many long-lived ESTABLISHED connections from one client.
+ FIX: mod_reqtimeout, per-IP connection limits, reverse proxy / load balancer.
+========================================================================

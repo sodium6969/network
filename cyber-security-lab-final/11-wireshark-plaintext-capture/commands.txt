@@ -1,0 +1,74 @@
+========================================================================
+ EXPERIMENT 11 : WIRESHARK - FTP & HTTP PLAIN-TEXT CAPTURE
+========================================================================
+ What we do : capture FTP and HTTP logins in Wireshark to prove they send
+              usernames/passwords in plain text (no encryption).
+ What to find: the username + password visible as readable text in the
+              captured packets = why we need SFTP/HTTPS instead.
+ Platform   : Kali Linux.
+========================================================================
+
+PART 1 - FTP (captured on loopback)
+1. Open a terminal.
+
+2. sudo apt update && sudo apt install -y vsftpd wireshark
+   Does  : installs the FTP server + Wireshark.
+   Expect: install text, no red errors.
+
+3. sudo nano /etc/vsftpd.conf
+   Does  : opens the FTP config. Remove the # before  write_enable=YES.
+   Expect: Save Ctrl+O, Enter; Exit Ctrl+X.
+
+4. sudo service vsftpd restart && sudo service vsftpd status
+   Does  : restarts and checks the FTP server.
+   Expect: "active (running)".
+
+5. sudo adduser ftpuser1
+   Does  : creates an FTP login user (set a simple password).
+   Expect: asks for a password + details.
+
+6. echo "hello secret data" > xyz.txt
+   Does  : makes a test file to upload.
+   Expect: no output.
+
+7. Open Wireshark:  sudo wireshark  -> double-click  lo  (loopback).
+   Does  : starts capturing local traffic.
+   Expect: packets scrolling.
+
+8. In the terminal log in and upload:
+      ftp localhost
+      (user: ftpuser1, then your password)
+      put xyz.txt
+      bye
+   Does  : performs an FTP login + upload.
+   Expect: "230 Login successful", "226 Transfer complete".
+
+9. In Wireshark filter bar type:  ftp   then Enter.
+   Does  : shows FTP commands.
+   Expect: USER ftpuser1 and PASS <password> in CLEAR TEXT.
+           ** screenshot 1 **
+
+PART 2 - HTTP (captured on eth0)
+10. ip a
+    Does  : shows eth0's IP.
+    Expect: an "inet" line (e.g. 10.0.2.15).
+
+11. In Wireshark: stop, then double-click  eth0. Filter:
+    http.request.method == "POST"
+    Does  : captures HTTP form submissions.
+    Expect: capture running, waiting for a POST.
+
+12. Open Firefox -> http://testaspnet.vulnweb.com/login.aspx
+    Type any username + password -> Login.
+    Does  : sends the login over plain HTTP.
+    Expect: the page shows "Not Secure".
+
+13. In Wireshark, click the POST packet -> right-click -> Follow -> HTTP Stream.
+    Does  : shows the full request.
+    Expect: the username + password visible in CLEAR TEXT.
+            ** screenshot 2 **
+
+------------------------------------------------------------------------
+ RESULT: FTP and HTTP show credentials in plain text. Use SFTP/FTPS and
+ HTTPS (TLS) to encrypt them.
+========================================================================

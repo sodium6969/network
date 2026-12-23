@@ -1,0 +1,54 @@
+========================================================================
+ EXPERIMENT 12 : ANALYZING EXPOSED NETWORK SERVICES (ProxyLogon)
+========================================================================
+ What we do : use Shodan's vulnerability filter to find internet-facing
+              Microsoft Exchange servers vulnerable to CVE-2021-26855,
+              read one device's metadata, and assess the impact.
+ What to find: a count of exposed vulnerable servers + one host's details
+              (ports, CVEs, OS) = how easily attackers find weak targets.
+ Platform   : Kali Linux (browser) + a free Shodan account.
+========================================================================
+
+PART A - SEARCH ON SHODAN (website)
+1. Open Firefox -> https://account.shodan.io  (register/login).
+   Does  : logs in to Shodan.
+   Expect: your account page.
+
+2. Go to https://www.shodan.io and in the search bar type:
+   vuln:CVE-2021-26855
+   Does  : finds devices flagged with the ProxyLogon vulnerability.
+   Expect: a results page with a total count + a world map + country list.
+           ** screenshot 1 (the count + top countries) **
+   (vuln: filter needs a paid/Academic account. Free account? use the
+    command-line version in PART C instead.)
+
+PART B - INSPECT ONE DEVICE
+3. Click any result IP in the list.
+   Does  : opens that host's detail page.
+   Expect: General Info, open ports, banners.
+
+4. Look at "Ports" and "Vulnerabilities" sections.
+   Does  : shows the exposed services + CVE list.
+   Expect: ports like 443/25/993 and the ProxyLogon CVE chain
+           (CVE-2021-26855, 26857, 26858, 27065 ...).
+           ** screenshot 2 (the metadata) **
+
+PART C - SAME THING FROM TERMINAL (optional)
+5. sudo apt install -y python3-shodan
+   shodan init YOUR_API_KEY
+   Does  : installs + logs in the Shodan CLI.
+   Expect: "Successfully initialized".
+
+6. shodan count vuln:CVE-2021-26855
+   Does  : prints how many vulnerable devices exist.
+   Expect: a number (a few thousand).
+
+7. shodan host <IP-from-step-3>
+   Does  : prints one host's ports, org and CVEs in the terminal.
+   Expect: a text summary of that device.
+
+------------------------------------------------------------------------
+ IMPACT (for record): ProxyLogon lets an attacker bypass login, run code,
+ read all mailboxes, and move deeper into the network.
+ FIX: patch Exchange, don't expose it directly, use a WAF + MFA.
+========================================================================

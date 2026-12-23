@@ -1,0 +1,88 @@
+========================================================================
+ EXPERIMENT 02 : FIREWALL USING IPTABLES
+========================================================================
+ What we do : set a default-block firewall on Kali with iptables, allow
+              only chosen traffic, block ping, and test it.
+ What to find: ping works before the rules, then shows 100% packet loss
+              after = the firewall is filtering traffic.
+ Platform   : Kali Linux. Follow in order. (No output = it worked.)
+========================================================================
+
+PART A - CHECK & RESET
+1. Open a terminal.
+
+2. sudo iptables -L -v -n
+   Does  : shows current rules.
+   Expect: 3 chains (INPUT/FORWARD/OUTPUT), policy ACCEPT, empty.
+
+3. sudo iptables -F; sudo iptables -X; sudo iptables -t nat -F; sudo iptables -t nat -X
+   Does  : deletes all old rules (clean start).
+   Expect: no output.
+
+PART B - BASE RULES
+4. sudo iptables -P INPUT DROP
+   sudo iptables -P FORWARD DROP
+   sudo iptables -P OUTPUT ACCEPT
+   Does  : block all incoming, allow all outgoing by default.
+   Expect: no output.
+
+5. sudo iptables -A INPUT -i lo -j ACCEPT
+   Does  : allow the machine to talk to itself.
+   Expect: no output.
+
+6. sudo iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+   Does  : allow replies to connections you started (keeps internet alive).
+   Expect: no output.
+
+7. sudo iptables -A INPUT -p tcp --dport 22 -j ACCEPT
+   sudo iptables -A INPUT -p tcp --dport 80 -j ACCEPT
+   sudo iptables -A INPUT -p tcp --dport 443 -j ACCEPT
+   Does  : allow SSH, HTTP, HTTPS.
+   Expect: no output.
+
+PART C - FILTER RULES
+8. sudo iptables -A INPUT -p icmp --icmp-type echo-request -j DROP
+   Does  : block incoming ping.
+   Expect: no output.
+
+9. sudo iptables -A INPUT -p tcp --syn -m limit --limit 5/s --limit-burst 10 -j ACCEPT
+   sudo iptables -A INPUT -p tcp --syn -j DROP
+   Does  : rate-limit new connections (anti SYN-flood/port-scan).
+   Expect: no output.
+
+PART D - VERIFY & TEST
+10. sudo iptables -L -v -n --line-numbers
+    Does  : shows the final rule list with numbers.
+    Expect: all your rules listed under INPUT. ** main screenshot **
+
+11. Test ping on ONE machine (move the block to the top first):
+    sudo iptables -I INPUT 1 -p icmp --icmp-type echo-request -j DROP
+    ping -c 3 127.0.0.1
+    Does  : proves ping is now blocked.
+    Expect: "100% packet loss".
+
+    (Two machines? from the attacker VM run: ping <kali-IP>  and  nmap -sS <kali-IP>
+     ping fails, scan shows only ports 22/80/443.)
+
+PART E - SAVE
+12. sudo mkdir -p /etc/iptables
+    sudo iptables-save | sudo tee /etc/iptables/rules.v4
+    Does  : saves rules to a file so they survive reboot.
+    Expect: all rules printed to screen and written to the file.
+
+PART F - RESET WHEN DONE
+13. sudo iptables -P INPUT ACCEPT; sudo iptables -F
+    Does  : restores normal networking after the demo.
+    Expect: no output. (Do this before other experiments.)
+
+------------------------------------------------------------------------
+ EXTRA TASKS (if examiner asks)
+------------------------------------------------------------------------
+ Allow port 8080 :  sudo iptables -A INPUT -p tcp --dport 8080 -j ACCEPT
+ Block an IP     :  sudo iptables -I INPUT -s 192.168.1.100 -j DROP
+ Log dropped     :  sudo iptables -A INPUT -j LOG --log-prefix "DROP: "
+                    (view with: sudo dmesg | grep DROP)
+ Outgoing SSH 1 IP: sudo iptables -A OUTPUT -p tcp -d 192.168.1.10 --dport 22 -j ACCEPT
+                    sudo iptables -A OUTPUT -p tcp --dport 22 -j DROP
+ Rate-limit HTTP :  sudo iptables -A INPUT -p tcp --dport 80 -m limit --limit 10/min -j ACCEPT
+========================================================================

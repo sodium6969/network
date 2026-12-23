@@ -1,0 +1,46 @@
+========================================================================
+ EXPERIMENT 07 : KEYLOGGER IN PYTHON - CONCEPT, ETHICS & DETECTION
+========================================================================
+ What we do : run a safe, visible "key event logger" that timestamps the
+              keys typed INTO ITS OWN WINDOW, to show how key capture works.
+ What to find: a window where each key you press is logged with a time =
+              demonstrates the keylogging principle (safely).
+ Platform   : Kali Linux. File here: kl.py.
+ NOTE       : this version only logs its own window (not other apps) - this
+              is the safe, ethical way to demonstrate the concept.
+========================================================================
+
+PART A - RUN
+1. Open a terminal, go into this folder:
+   cd ~/Desktop/07-keylogger-concept   (change to where you saved it)
+   Expect: prompt shows the folder.
+
+2. sudo apt install -y python3-tk
+   Does  : installs the GUI library tkinter.
+   Expect: installs (may already be present).
+
+3. python3 kl.py
+   Does  : opens the Key Event Logger window.
+   Expect: a window with a text box.
+
+4. Click inside the window and type some keys.
+   Does  : logs each key press.
+   Expect: lines like "14:05:22  key: a" appear. ** main screenshot **
+
+5. Close the window to stop.
+   Does  : ends the program.
+   Expect: window closes, back to prompt.
+
+------------------------------------------------------------------------
+ POINTS TO WRITE IN RECORD (ethics & detection)
+------------------------------------------------------------------------
+ - A keylogger records keystrokes, often without the user knowing.
+ - Dual-use: legitimate (parental control, with consent) vs illegal
+   (stealing passwords) - the SAME technique, different intent/consent.
+ - Legal: capturing someone's keystrokes without consent is illegal.
+ - Detection / countermeasures:
+     * Antivirus / EDR flags unsigned keylogging code.
+     * Check running processes and startup items for unknown entries.
+     * Use multi-factor authentication (a stolen password alone is useless).
+     * Least-privilege accounts + on-screen keyboards for sensitive input.
+========================================================================

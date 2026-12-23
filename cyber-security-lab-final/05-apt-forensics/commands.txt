@@ -1,0 +1,78 @@
+========================================================================
+ EXPERIMENT 05 : APT NETWORK FORENSICS & TIMELINE RECONSTRUCTION
+========================================================================
+ What we do : fake a 4-stage attack (recon, access, C2 beacon, data theft)
+              against a local server, capture it, and rebuild the timeline.
+ What to find: a Wireshark/Snort timeline that shows each attack stage with
+              its time = the full APT reconstructed.
+ Platform   : Kali Linux. Everything runs on 127.0.0.1 (safe, local).
+ Files here : local_apt.rules (Snort rules), convert.py (pcap fixer).
+========================================================================
+
+PART A - INSTALL
+1. Open a terminal, go into this folder:
+   cd ~/Desktop/05-apt-forensics    (change to where you saved it)
+   Expect: prompt shows the folder.
+
+2. sudo apt update && sudo apt install -y snort wireshark tcpdump tshark nmap curl python3-scapy
+   Does  : installs all tools needed.
+   Expect: install text, no red errors.
+
+PART B - START CAPTURE + TARGET
+3. sudo tcpdump -i any -s 0 -w apt_capture.pcap -v
+   Does  : starts recording ALL packets (Terminal 1 - leave running).
+   Expect: "listening on any ...".
+
+4. Open a SECOND terminal, start a fake web server:
+   mkdir -p webroot && cd webroot && echo "<h1>Lab Target</h1>" > index.php && python3 -m http.server 8080
+   Does  : runs the target web server on port 8080 (leave running).
+   Expect: "Serving HTTP on 0.0.0.0 port 8080".
+
+PART C - RUN THE 4 ATTACK STAGES
+5. Open a THIRD terminal and run each block, one at a time:
+
+   # Stage 1 - Reconnaissance (port scan)
+   nmap -sS -sV -Pn -p 22,80,443,8080 127.0.0.1
+   Does  : scans the target for open ports.
+   Expect: 8080/tcp open.
+
+   # Stage 2 - Initial Access (fake SQL injection)
+   curl -A "APT-Sim" "http://127.0.0.1:8080/index.php?id=1' OR '1'='1"
+   Does  : sends a malicious-looking request.
+   Expect: HTML of the page (or an error - fine, traffic is recorded).
+
+   # Stage 3 - C2 beaconing (5 callbacks, 5s apart)
+   for i in 1 2 3 4 5; do curl -s "http://127.0.0.1:8080/beacon?id=$i" >/dev/null; sleep 5; done
+   Does  : mimics malware checking in every 5 seconds.
+   Expect: no output, takes ~25 seconds.
+
+   # Stage 4 - Data exfiltration
+   echo "CONFIDENTIAL_LAB_DATA_12345" > /tmp/exfil.txt
+   curl -X POST -F "file=@/tmp/exfil.txt" http://127.0.0.1:8080/upload
+   Does  : uploads "stolen" data to the server.
+   Expect: a 501 error - fine, the upload traffic is captured.
+
+6. Stop the server (Terminal 2: Ctrl+C) and tcpdump (Terminal 1: Ctrl+C).
+   Does  : ends the capture.
+   Expect: tcpdump prints "X packets captured".
+
+PART D - REBUILD THE TIMELINE
+7. tshark -r apt_capture.pcap -Y "http.request" -t ad -T fields -e frame.time -e http.request.method -e http.request.uri
+   Does  : prints every HTTP event with its exact time.
+   Expect: the SQLi probe, 5 beacons (5s apart), and the POST /upload.
+           ** main screenshot (the timeline) **
+
+8. wireshark apt_capture.pcap &
+   Does  : opens the capture visually. Filter:  http.request
+   Expect: the same requests; right-click POST -> Follow -> TCP Stream
+           shows "CONFIDENTIAL_LAB_DATA_12345" in clear text.
+
+PART E - CONFIRM WITH SNORT (optional)
+9. python3 convert.py
+   Does  : fixes the loopback pcap so Snort 3 can read it.
+   Expect: "Converted N packets to Ethernet".
+
+10. sudo snort -q -k none -c /etc/snort/snort.lua -R local_apt.rules -r apt_capture_eth.pcap -A alert_fast
+    Does  : runs the APT rules over the capture.
+    Expect: alerts for Recon, SQLi, C2 Beacon, and Exfiltration.
+========================================================================

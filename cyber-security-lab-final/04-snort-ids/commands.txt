@@ -1,0 +1,68 @@
+========================================================================
+ EXPERIMENT 04 : SNORT IDS (Intrusion Detection System)
+========================================================================
+ What we do : set up Snort (an IDS) to watch traffic and auto-alert on
+              pings; we also capture the same pings in Wireshark.
+ What to find: Snort prints a "Ping detected" alert when we ping = IDS works.
+ Platform   : Kali Linux. Follow the steps in order.
+========================================================================
+
+PART A - INSTALL
+1. Open a terminal.
+
+2. sudo apt update
+   Does  : refreshes the software list.
+   Expect: "Reading package lists... Done".
+
+3. sudo apt install snort wireshark tcpdump -y
+   Does  : installs Snort, Wireshark, tcpdump.
+   Expect: install text; blue box -> Tab -> <Yes> -> Enter.
+
+4. snort -V
+   Does  : checks Snort is installed.
+   Expect: a pig drawing and "Version 3.x".
+
+PART B - WIRESHARK
+5. sudo wireshark
+   Does  : opens the Wireshark window.
+   Expect: a window listing interfaces (eth0, lo).
+
+6. Double-click  eth0.
+   Does  : starts capturing live packets.
+   Expect: rows of packets scrolling.
+
+7. Open a SECOND terminal (keep Wireshark open).
+
+8. ping -c 5 8.8.8.8
+   Does  : sends 5 pings to the internet.
+   Expect: "5 received, 0% packet loss".
+
+9. In Wireshark filter bar type  icmp  then Enter.
+   Does  : shows only ping packets.
+   Expect: "Echo (ping) request" and "reply" rows.
+
+10. Click the red square (top-left).
+    Does  : stops the capture. Then close Wireshark.
+    Expect: packets stop scrolling.
+
+PART C - SNORT
+11. echo 'alert icmp any any -> any any (msg:"Ping detected"; sid:1000001; rev:1;)' > ~/my.rules
+    Does  : writes one rule - alert on any ping.
+    Expect: no output (means it saved).
+
+12. sudo snort -c /etc/snort/snort.lua -R ~/my.rules -i eth0 -A alert_fast -k none
+    Does  : starts Snort watching eth0.
+    Expect: stops at "Commencing packet processing" = watching. Leave it.
+    (no internet? use -i lo here and ping 127.0.0.1 in step 13)
+
+13. In the second terminal:  ping -c 5 8.8.8.8
+    Does  : creates ping traffic for Snort to catch.
+    Expect: "5 received, 0% packet loss".
+
+14. Look at the first terminal (Snort).
+    Does  : shows the detection.
+    Expect: [1:1000001:1] "Ping detected" {ICMP} 10.0.2.15 -> 8.8.8.8
+
+15. Press Ctrl+C in the first terminal.
+    Does  : stops Snort. Done.
+========================================================================

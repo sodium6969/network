@@ -1,0 +1,70 @@
+========================================================================
+ EXPERIMENT 03 : NETWORK VULNERABILITY SCANNING (OpenVAS / Nessus)
+========================================================================
+ What we do : install a vulnerability scanner (OpenVAS/GVM), scan a
+              target machine, and read the vulnerabilities it finds.
+ What to find: a report listing vulnerabilities with severity
+              (High/Medium/Low) so we can prioritise fixes.
+ Platform   : Kali Linux. NOTE: gvm-setup is slow (30-60 min, one time).
+========================================================================
+
+PART A - INSTALL (one time, slow)
+1. Open a terminal.
+
+2. sudo apt update
+   Does  : refreshes the software list.
+   Expect: "Done".
+
+3. sudo apt install -y gvm
+   Does  : installs OpenVAS / Greenbone (GVM).
+   Expect: large download + install.
+
+4. sudo gvm-setup
+   Does  : builds the scanner and downloads the vulnerability feeds.
+   Expect: runs a LONG time; at the end it prints an admin password
+           - COPY that password.
+
+5. sudo gvm-check-setup
+   Does  : checks everything installed correctly.
+   Expect: ends with "It seems like your GVM-xx installation is OK".
+
+PART B - START & LOGIN
+6. sudo gvm-start
+   Does  : starts the scanner services + web console.
+   Expect: it opens, or tells you to visit the link below.
+
+7. Open Firefox -> https://127.0.0.1:9392
+   Does  : opens the Greenbone web console.
+   Expect: a security warning -> Advanced -> Accept -> a login page.
+           Login user = admin, password = the one from step 4.
+
+PART C - SCAN A TARGET
+8. Find your target IP (e.g. a Metasploitable2 VM, or your own IP):
+   ip a
+   Does  : shows IPs. Pick the target's IP.
+   Expect: an "inet" line.
+
+9. In the web console: Scans -> Tasks -> star icon -> "Task Wizard".
+   Type the target IP and start it.
+   Does  : creates and launches a scan.
+   Expect: the task shows "Requested" then "Running %".
+
+10. Wait for it to finish (can take a while).
+    Does  : scans all ports/services of the target.
+    Expect: status becomes "Done".
+
+PART D - READ THE RESULTS
+11. Click the finished task -> Reports -> open the report.
+    Does  : shows the vulnerabilities found.
+    Expect: a list coloured by severity (High=red, Medium=orange, Low).
+            ** main screenshot **
+
+12. Click any High/Medium finding.
+    Does  : shows detail - affected port, CVE, CVSS score, and the fix.
+    Expect: a description + "Solution" text.
+
+13. (Optional) Download the report:
+    report icon -> Download Filtered Report -> PDF.
+    Does  : saves the report for your record.
+    Expect: a PDF file downloaded.
+========================================================================

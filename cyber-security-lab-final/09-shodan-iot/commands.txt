@@ -1,0 +1,46 @@
+========================================================================
+ EXPERIMENT 09 : SHODAN IoT SCANNER
+========================================================================
+ What we do : run a Python script that uses Shodan to find exposed IoT
+              devices, their open ports and known CVEs.
+ What to find: devices listed with a risk level + fix, saved to a CSV.
+ Platform   : Kali Linux. Needs internet + a free Shodan account.
+ File here  : iot_scanner.py
+========================================================================
+
+PART A - INSTALL
+1. Open a terminal, go into this folder:
+   cd ~/Desktop/09-shodan-iot      (change to where you saved it)
+   Does  : moves into the experiment folder.
+   Expect: prompt shows the folder name.
+
+2. sudo apt install python3-shodan -y
+   Does  : installs the Shodan Python library.
+   Expect: install text, no red errors.
+
+PART B - GET API KEY
+3. Open Firefox -> https://account.shodan.io (register/login).
+   Does  : opens your Shodan account page.
+   Expect: an "API Key" line - copy it.
+
+4. nano iot_scanner.py
+   Does  : opens the script. Replace PASTE_KEY with your key.
+   Expect: Save Ctrl+O, Enter; Exit Ctrl+X.
+
+PART C - RUN
+5. python3 iot_scanner.py "port:23 country:IN"
+   Does  : finds Telnet IoT devices in India + rates them.
+   Expect: IP:port lines with risk=HIGH and a fix each.
+
+6. python3 iot_scanner.py "apache country:IN"
+   Does  : finds Apache servers and their CVEs.
+   Expect: more devices, mix of HIGH/LOW. ** main screenshot **
+
+7. cat iot_report.csv
+   Does  : shows the saved report.
+   Expect: rows of IP, Port, Org, CVEs, Risk, Fix.
+
+ (search says "access denied"? free plan has no search filters - instead
+  change the script: replace the search lines with a single host lookup
+  using api.host("8.8.8.8"), or upgrade to a free Academic account.)
+========================================================================
